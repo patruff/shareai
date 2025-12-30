@@ -101,6 +101,10 @@ model UsageRecord {
   completionTokens Int
   totalTokens     Int
 
+  // Cache tokens (for Claude models)
+  cacheCreationTokens Int @default(0)
+  cacheReadTokens     Int @default(0)
+
   // Cost calculation
   costPerToken    Float
   totalCost       Float

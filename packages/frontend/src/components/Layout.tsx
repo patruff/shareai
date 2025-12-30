@@ -1,7 +1,7 @@
 import { Outlet, Link } from 'react-router-dom';
 import { WalletMultiButton } from '@solana/wallet-adapter-react-ui';
 import { useAuth } from '../providers/AuthProvider';
-import { LogOut, LayoutDashboard, MessageSquare } from 'lucide-react';
+import { LogOut, LayoutDashboard, MessageSquare, BarChart3 } from 'lucide-react';
 
 export default function Layout() {
   const { user, logout } = useAuth();
@@ -24,13 +24,22 @@ export default function Layout() {
                 </Link>
 
                 {user?.isFamilyMember && (
-                  <Link
-                    to="/chat"
-                    className="flex items-center px-3 py-2 rounded-md text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white"
-                  >
-                    <MessageSquare className="w-4 h-4 mr-2" />
-                    AI Chat
-                  </Link>
+                  <>
+                    <Link
+                      to="/chat"
+                      className="flex items-center px-3 py-2 rounded-md text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white"
+                    >
+                      <MessageSquare className="w-4 h-4 mr-2" />
+                      AI Chat
+                    </Link>
+                    <Link
+                      to="/analytics"
+                      className="flex items-center px-3 py-2 rounded-md text-sm font-medium text-gray-300 hover:bg-gray-700 hover:text-white"
+                    >
+                      <BarChart3 className="w-4 h-4 mr-2" />
+                      Analytics
+                    </Link>
+                  </>
                 )}
               </div>
             </div>

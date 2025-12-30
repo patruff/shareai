@@ -18,11 +18,24 @@ ShareAI is a decentralized platform that allows "family managers" to subdivide t
 - Pay per token usage based on manager's pricing
 - Track usage and spending in real-time
 - Top up balance via Solana wallet integration
+- **Advanced Analytics Dashboard** (inspired by ccusage):
+  - Live usage monitoring with real-time updates
+  - Daily usage reports with token and cost breakdowns
+  - Session-based analysis (5-hour billing windows)
+  - Monthly aggregated reports
+  - Model-specific usage breakdown
+  - Export usage data to JSON
+  - Cache token tracking for Claude models
 
 ### Technical Features
 - **Solana Blockchain Integration**: USDC stablecoin payments on Solana devnet/mainnet
 - **HTTP 402 Protocol**: Payment-required responses for insufficient balance
-- **Usage Tracking**: Detailed logging of AI API calls and token usage
+- **Advanced Usage Analytics**: ccusage-inspired analytics dashboard
+  - Daily, monthly, and session-based reports
+  - Live monitoring with auto-refresh
+  - Model breakdown and cost analysis
+  - Cache token tracking (Claude models)
+  - JSON export for external analysis
 - **Secure Authentication**: JWT-based authentication
 - **Wallet Integration**: Phantom, Solflare wallet support
 - **Real-time Balance Updates**: Automatic balance deduction after AI requests
@@ -34,15 +47,15 @@ shareai/
 ├── packages/
 │   ├── backend/          # Node.js/TypeScript API server
 │   │   ├── src/
-│   │   │   ├── routes/   # API endpoints (auth, family, ai, payment)
-│   │   │   ├── services/ # Solana, x402 protocol services
+│   │   │   ├── routes/   # API endpoints (auth, family, ai, payment, analytics)
+│   │   │   ├── services/ # Solana, x402, analytics services
 │   │   │   ├── middleware/ # Auth, error handling
 │   │   │   └── utils/    # Logger, helpers
 │   │   └── prisma/       # Database schema
 │   │
 │   └── frontend/         # React/TypeScript SPA
 │       └── src/
-│           ├── pages/    # Login, Register, Dashboards, AIChat
+│           ├── pages/    # Login, Register, Dashboards, AIChat, Analytics
 │           ├── providers/ # Auth, Wallet providers
 │           └── components/ # Reusable UI components
 ```
@@ -249,6 +262,34 @@ When a family member makes an AI request:
    - Retries request with payment signature
    - Request succeeds
 
+### 5. Analytics Dashboard (ccusage-inspired)
+
+Track your AI usage with comprehensive analytics:
+
+1. **Live View** (auto-refreshes every 10 seconds):
+   - Current session tracking
+   - Today's token usage and cost
+   - Weekly and monthly totals
+   - Model-specific breakdown with percentages
+   - Active session indicators
+
+2. **Daily View**:
+   - Token usage per day
+   - Cost breakdown by date
+   - Request counts
+   - Models used each day
+
+3. **Sessions View**:
+   - 5-hour billing windows (similar to Claude's billing)
+   - Session duration tracking
+   - Cost per session
+   - Models used in each session
+
+4. **Export Data**:
+   - Download complete usage history as JSON
+   - Import into spreadsheets or analytics tools
+   - Includes all usage metrics and metadata
+
 ## API Endpoints
 
 ### Authentication
@@ -271,6 +312,16 @@ When a family member makes an AI request:
 - `POST /api/payment/submit` - Submit payment transaction
 - `GET /api/payment/balance` - Check balance
 - `GET /api/payment/history` - Get payment history
+
+### Analytics (ccusage-inspired)
+- `GET /api/analytics/daily` - Get daily usage report
+- `GET /api/analytics/monthly` - Get monthly usage report
+- `GET /api/analytics/sessions` - Get session-based usage (5-hour windows)
+- `GET /api/analytics/stats` - Get overall usage statistics
+- `GET /api/analytics/live` - Get live usage dashboard (auto-refresh)
+- `GET /api/analytics/statusline` - Get compact statusline info
+- `GET /api/analytics/export` - Export usage data as JSON
+- `GET /api/analytics/breakdown` - Get model-specific breakdown
 
 ## HTTP 402 Protocol Implementation
 

@@ -5,6 +5,7 @@ import Register from './pages/Register';
 import ManagerDashboard from './pages/ManagerDashboard';
 import MemberDashboard from './pages/MemberDashboard';
 import AIChat from './pages/AIChat';
+import Analytics from './pages/Analytics';
 import Layout from './components/Layout';
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {
@@ -28,6 +29,7 @@ function App() {
           <Route index element={<Navigate to="/dashboard" />} />
           <Route path="dashboard" element={<DashboardRouter />} />
           <Route path="chat" element={<AIChat />} />
+          <Route path="analytics" element={<Analytics />} />
         </Route>
       </Routes>
     </AuthProvider>

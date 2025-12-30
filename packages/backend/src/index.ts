@@ -7,6 +7,7 @@ import { authRouter } from './routes/auth';
 import { familyRouter } from './routes/family';
 import { aiRouter } from './routes/ai';
 import { paymentRouter } from './routes/payment';
+import { analyticsRouter } from './routes/analytics';
 
 dotenv.config();
 
@@ -28,6 +29,7 @@ app.use('/api/auth', authRouter);
 app.use('/api/family', familyRouter);
 app.use('/api/ai', aiRouter);
 app.use('/api/payment', paymentRouter);
+app.use('/api/analytics', analyticsRouter);
 
 // Error handling
 app.use(errorHandler);
