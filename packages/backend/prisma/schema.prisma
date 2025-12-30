@@ -1,0 +1,172 @@
+// This is your Prisma schema file
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Solana wallet address
+  walletAddress String? @unique
+
+  // Family Manager relationship (one-to-one)
+  familyManager FamilyManager?
+
+  // Family Member relationship (one-to-one)
+  familyMember FamilyMember?
+
+  @@index([email])
+  @@index([walletAddress])
+}
+
+model FamilyManager {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Subscription details
+  subscriptionTier    String   // e.g., "premium", "enterprise"
+  maxFamilyMembers    Int      @default(5)
+  totalTokensPerMonth Int      // Total tokens allocated per month
+
+  // Pricing for family members
+  costPerToken        Float    @default(0.000001) // Cost in USDC per token
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Family members under this manager
+  familyMembers FamilyMember[]
+
+  // Payment transactions
+  payments Payment[]
+
+  @@index([userId])
+}
+
+model FamilyMember {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  familyManagerId String
+  familyManager   FamilyManager @relation(fields: [familyManagerId], references: [id], onDelete: Cascade)
+
+  // Member status
+  status          String   @default("active") // active, suspended, removed
+
+  // Usage limits set by family manager
+  maxTokensPerMonth Int?   // Optional limit
+
+  // Current period usage
+  tokensUsedThisMonth Int  @default(0)
+  currentPeriodStart  DateTime @default(now())
+
+  // Balance (prepaid USDC)
+  balance         Float    @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // AI usage records
+  usageRecords UsageRecord[]
+
+  // Payment transactions
+  payments Payment[]
+
+  @@index([userId])
+  @@index([familyManagerId])
+  @@index([status])
+}
+
+model UsageRecord {
+  id              String   @id @default(uuid())
+  familyMemberId  String
+  familyMember    FamilyMember @relation(fields: [familyMemberId], references: [id], onDelete: Cascade)
+
+  // AI call details
+  model           String   // e.g., "gpt-4", "claude-3"
+  promptTokens    Int
+  completionTokens Int
+  totalTokens     Int
+
+  // Cost calculation
+  costPerToken    Float
+  totalCost       Float
+
+  // Request metadata
+  endpoint        String   // e.g., "/v1/chat/completions"
+  requestId       String?  @unique
+
+  // Payment status
+  paymentStatus   String   @default("pending") // pending, paid, failed
+  paymentId       String?
+
+  createdAt DateTime @default(now())
+
+  @@index([familyMemberId])
+  @@index([createdAt])
+  @@index([paymentStatus])
+}
+
+model Payment {
+  id              String   @id @default(uuid())
+
+  // Payer (family member)
+  familyMemberId  String
+  familyMember    FamilyMember @relation(fields: [familyMemberId], references: [id], onDelete: Cascade)
+
+  // Receiver (family manager)
+  familyManagerId String
+  familyManager   FamilyManager @relation(fields: [familyManagerId], references: [id], onDelete: Cascade)
+
+  // Payment details
+  amount          Float    // Amount in USDC
+  currency        String   @default("USDC")
+
+  // Solana transaction
+  signature       String   @unique // Solana transaction signature
+  fromAddress     String   // Sender's wallet
+  toAddress       String   // Receiver's wallet (treasury)
+
+  // Status
+  status          String   @default("pending") // pending, confirmed, failed
+  confirmations   Int      @default(0)
+
+  // Metadata
+  description     String?
+  usageRecordIds  String[] // Array of usage record IDs this payment covers
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([familyMemberId])
+  @@index([familyManagerId])
+  @@index([signature])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model ApiKey {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  userId    String
+  name      String?
+  lastUsed  DateTime?
+  createdAt DateTime @default(now())
+  expiresAt DateTime?
+
+  @@index([key])
+  @@index([userId])
+}
